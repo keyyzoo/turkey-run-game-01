@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run — Thanksgiving Escape</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #241408;
+    min-height: 100%;
+    font-family: sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  #game {
+    width: min(96vw, 960px);
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    background: #f6a55c;
+  }
+  .hint {
+    color: #f3e2c7;
+    font-size: 14px;
+    margin-top: 12px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .hint b { color: #ffd94d; }
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="540"></canvas>
+<p class="hint"><b>SPACE / CLICK / TAP</b> jump &nbsp;·&nbsp; <b>DOWN / HOLD</b> slide &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp; <b>M</b> mute<br>
+Outrun the farmer, jump the oven, dodge the carving knife, grab the corn — 1600 m to freedom.</p>
+<script src="config.js"></script>
+<script src="audio.js"></script>
+<script src="input.js"></script>
+<script src="turkey.js"></script>
+<script src="farmer.js"></script>
+<script src="obstacles.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
