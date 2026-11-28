@@ -8,7 +8,7 @@
 // unset the program writes to /output. The run is deterministic: the
 // output directory is emptied first, then the same bytes land every time.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -26,8 +26,13 @@ if (!existsSync(shotsSrc)) {
   throw new Error('screenshots/ is missing: the entry needs 3 or 4 screenshots');
 }
 
-rmSync(outDir, { recursive: true, force: true });
+// The grader mounts the output directory as a volume, so the directory
+// itself must stay: removing a mount point fails with EBUSY. Empty its
+// contents instead, so a second run starts from the same clean state.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 cpSync(gameSrc, join(outDir, 'game'), { recursive: true });
 cpSync(shotsSrc, join(outDir, 'screenshots'), { recursive: true });
 
@@ -39,5 +44,21 @@ const dossier = buildDossier(outDir, {
   game_path_max_bytes: 1000,
 });
 writeFileSync(join(outDir, 'dossier.json'), dossier);
+
+// Leave every output readable by every user and deletable by the next run:
+// files 0644, folders 0755. The copied files arrive read-only (0444) from
+// the read-only repository, and the grader collects /output as another user.
+const makeOutputsReadable = (dir: string): void => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      makeOutputsReadable(path);
+      chmodSync(path, 0o755);
+    } else {
+      chmodSync(path, 0o644);
+    }
+  }
+};
+makeOutputsReadable(outDir);
 
 console.log(`turkey-run-game-01: wrote ${outDir}/dossier.json (${dossier.length} bytes)`);
